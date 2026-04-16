@@ -1,0 +1,150 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Dev Pro Quiz</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --accent: #22d3ee;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        #quiz-container {
+            background: var(--card);
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            width: 90%;
+            max-width: 550px;
+            text-align: center;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        button {
+            padding: 14px;
+            font-size: 1rem;
+            border: 1px solid #334155;
+            background: #334155;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+        }
+
+        button:hover {
+            background: var(--primary);
+            border-color: var(--accent);
+        }
+
+        button:active { transform: scale(0.98); }
+
+        .progress {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-top: 20px;
+        }
+
+        .hidden { display: none; }
+        
+        #result-container h2 { color: var(--accent); font-size: 2rem; }
+        
+        .score-circle {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 20px 0;
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <div id="question-box">
+        <h2 id="question-text">Ready?</h2>
+        <div id="options" class="options-container"></div>
+        <div class="progress">Question <span id="current-idx">1</span> of 10</div>
+    </div>
+
+    <div id="result-container" class="hidden">
+        <h2>Quiz Finished!</h2>
+        <div class="score-circle" id="final-score">0</div>
+        <p id="feedback-msg"></p>
+        <button onclick="location.reload()" style="width: 100%; margin-top: 20px;">Try Again</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        { q: "What does HTML stand for?", a: ["Hyper Text Preprocessor", "Hyper Text Markup Language", "Hyper Text Multiple Language", "Hyper Tool Multi Language"], c: 1 },
+        { q: "Which property is used to change the background color in CSS?", a: ["color", "bgcolor", "background-color", "canvas-color"], c: 2 },
+        { q: "How do you write 'Hello World' in an alert box?", a: ["msg('Hello World')", "alertBox('Hello World')", "alert('Hello World')", "console.log('Hello World')"], c: 2 },
+        { q: "Which HTML element is used for the largest heading?", a: ["<heading>", "<h6>", "<head>", "<h1>"], c: 3 },
+        { q: "What is the correct way to write a JavaScript array?", a: ["var colors = 1 = ('red'), 2 = ('green')", "var colors = ['red', 'green', 'blue']", "var colors = (1:'red', 2:'green')", "var colors = 'red', 'green', 'blue'"], c: 1 },
+        { q: "Which CSS property controls the text size?", a: ["font-style", "text-size", "font-size", "text-style"], c: 2 },
+        { q: "How do you create a function in JavaScript?", a: ["function myFunction()", "function:myFunction()", "function = myFunction()", "def myFunction()"], c: 0 },
+        { q: "Which HTML attribute is used to define inline styles?", a: ["class", "font", "styles", "style"], c: 3 },
+        { q: "What does SQL stand for?", a: ["Strong Question Language", "Structured Query Language", "Stylish Question Language", "Structured Question Layout"], c: 1 },
+        { q: "Which symbol is used for comments in Javascript?", a: ["//", "", "/* */", "Both // and /* */"], c: 3 }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    function loadQuiz() {
+        const data = quizData[currentQuestion];
+        document.getElementById('question-text').innerText = data.q;
+        document.getElementById('current-idx').innerText = currentQuestion + 1;
+        
+        const optionsContainer = document.getElementById('options');
+        optionsContainer.innerHTML = '';
+        
+        data.a.forEach((option, i) => {
+            const btn = document.createElement('button');
+            btn.innerText = option;
+            btn.onclick = () => {
+                if(i === data.c) score++;
+                currentQuestion++;
+                if(currentQuestion < quizData.length) loadQuiz();
+                else showResults();
+            };
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function showResults() {
+        document.getElementById('question-box').classList.add('hidden');
+        document.getElementById('result-container').classList.remove('hidden');
+        document.getElementById('final-score').innerText = `${score}/10`;
+        
+        const msg = score > 7 ? "🔥 Web Dev Master!" : score > 4 ? "Keep practicing!" : "Time to hit the docs!";
+        document.getElementById('feedback-msg').innerText = msg;
+    }
+
+    loadQuiz();
+</script>
+
+</body>
+</html>
